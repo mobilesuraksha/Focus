@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="hi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#6c63ff">
+  <meta name="description" content="FocusShield Cyber AI - Phone distraction control, fraud protection, and cyber safety">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FocusShield">
+  <title>FocusShield Cyber AI</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Cyber Grid Decoration -->
+<div class="cyber-grid"></div>
+
+<!-- Install Button -->
+<button id="install-btn">📲 Install App</button>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- ======================== ONBOARDING ======================== -->
+<div id="onboarding-screen">
+  <div class="onboarding-card">
+    <div class="onboarding-logo">
+      <span class="shield-icon">🛡️</span>
+      <h1>FocusShield Cyber AI</h1>
+      <p>Cyber Safety · Focus Control · Fraud Protection</p>
+    </div>
+    
+    <div class="step-indicator" id="stepIndicator"></div>
+    
+    <!-- Step 1: Name & Age -->
+    <div class="onboarding-step active" id="step1">
+      <div class="step-title">Aapka Swagat Hai! 👋</div>
+      <div class="step-subtitle">Pehle thodi basic information dein</div>
+      <div class="form-group">
+        <label class="form-label">Aapka Naam</label>
+        <input type="text" class="form-input" id="ob-name" placeholder="Naam likhein..." maxlength="30">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Aapki Age Group</label>
+        <select class="form-select" id="ob-age">
+          <option value="">Select karein...</option>
+          <option value="13-17">13-17 (Teen)</option>
+          <option value="18-25">18-25 (Young Adult)</option>
+          <option value="26-35">26-35 (Adult)</option>
+          <option value="36-50">36-50 (Middle Age)</option>
+          <option value="50+">50+ (Senior)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-full mt-16" onclick="nextStep(2)">Aage →</button>
+    </div>
+
+    <!-- Step 2: Profession -->
+    <div class="onboarding-step" id="step2">
+      <div class="step-title">Aapka Profession 💼</div>
+      <div class="step-subtitle">Apna profession chunein (AI prompts customize honge)</div>
+      <div class="profession-grid" id="professionGrid"></div>
+      <div class="form-group mt-12" id="otherProfessionWrap" style="display:none">
+        <label class="form-label">Apna profession likhiye</label>
+        <input type="text" class="form-input" id="ob-other-profession" placeholder="Aapka profession...">
+      </div>
+      <div class="flex gap-8 mt-16">
+        <button class="btn btn-secondary" style="flex:1" onclick="nextStep(1)">← Wapas</button>
+        <button class="btn btn-primary" style="flex:2" onclick="nextStep(3)">Aage →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Goals -->
+    <div class="onboarding-step" id="step3">
+      <div class="step-title">Aapka Main Goal 🎯</div>
+      <div class="step-subtitle">Kya achieve karna chahte hain?</div>
+      <div class="form-group">
+        <label class="form-label">Main Goal</label>
+        <select class="form-select" id="ob-goal">
+          <option value="">Select karein...</option>
+          <option value="Phone ka use kam karna">Phone ka use kam karna</option>
+          <option value="Focus aur productivity badhana">Focus aur productivity badhana</option>
+          <option value="Cyber fraud se bachna">Cyber fraud se bachna</option>
+          <option value="Study mein focus karna">Study mein focus karna</option>
+          <option value="Online safety seekhna">Online safety seekhna</option>
+          <option value="Work-life balance banana">Work-life balance banana</option>
+          <option value="Digital detox karna">Digital detox karna</option>
+          <option value="Apne bachon ko safe rakhna">Apne bachon ko safe rakhna</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Daily Available Time</label>
+        <select class="form-select" id="ob-time">
+          <option value="30 min">30 minutes</option>
+          <option value="1 hour" selected>1 hour</option>
+          <option value="2 hours">2 hours</option>
+          <option value="3+ hours">3+ hours</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Daily Phone Usage Limit</label>
+        <select class="form-select" id="ob-limit">
+          <option value="1">1 hour max</option>
+          <option value="2" selected>2 hours max</option>
+          <option value="3">3 hours max</option>
+          <option value="4">4 hours max</option>
+          <option value="6">6 hours max</option>
+        </select>
+      </div>
+      <div class="flex gap-8 mt-16">
+        <button class="btn btn-secondary" style="flex:1" onclick="nextStep(2)">← Wapas</button>
+        <button class="btn btn-primary" style="flex:2" onclick="completeOnboarding()">Start Karein 🚀</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== MAIN APP ======================== -->
+<div id="main-app" style="display:none">
+  <!-- Sidebar (Desktop) -->
+  <nav id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🛡️</span>
+      <h2>FocusShield</h2>
+    </div>
+    <div class="sidebar-nav">
+      <div class="sidebar-item active" onclick="showScreen('dashboard')">
+        <span class="si-icon">🏠</span> Dashboard
+      </div>
+      <div class="sidebar-item" onclick="showScreen('prompts')">
+        <span class="si-icon">🤖</span> AI Prompts
+      </div>
+      <div class="sidebar-item" onclick="showScreen('fraud-scanner')">
+        <span class="si-icon">🔍</span> Fraud Scanner
+      </div>
+      <div class="sidebar-item" onclick="showScreen('otp-safety')">
+        <span class="si-icon">🔒</span> OTP Safety
+      </div>
+      <div class="sidebar-item" onclick="showScreen('app-scan')">
+        <span class="si-icon">📱</span> App Scanner
+      </div>
+      <div class="sidebar-item" onclick="showScreen('goals')">
+        <span class="si-icon">🎯</span> Goals
+      </div>
+      <div class="sidebar-item" onclick="showScreen('focus')">
+        <span class="si-icon">⏱️</span> Focus Mode
+      </div>
+      <div class="sidebar-item" onclick="showScreen('achievements')">
+        <span class="si-icon">🏆</span> Achievements
+      </div>
+      <div class="sidebar-item" onclick="showScreen('settings')">
+        <span class="si-icon">⚙️</span> Settings
+      </div>
+    </div>
+    <div style="padding:16px 8px 8px">
+      <div class="privacy-notice">🔒 Aapka data sirf aapke device par hai</div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <!-- ======= DASHBOARD ======= -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="page-header">
+        <div class="flex-between">
+          <div>
+            <h1 id="welcome-heading">Namaste! 👋</h1>
+            <p id="welcome-date"></p>
+          </div>
+          <div style="font-size:28px">🛡️</div>
+        </div>
+      </div>
+
+      <!-- Welcome Card -->
+      <div class="welcome-card">
+        <div class="welcome-name" id="dash-name">Loading...</div>
+        <div class="welcome-sub" id="dash-goal">Aapka goal...</div>
+        <div class="welcome-profession" id="dash-profession">Profession</div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="card-grid mb-16" id="statsGrid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-today">0m</div>
+          <div class="stat-label">Today Usage</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-scans">0</div>
+          <div class="stat-label">Links Scanned</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-focus">0</div>
+          <div class="stat-label">Focus Sessions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-goals">0</div>
+          <div class="stat-label">Active Goals</div>
+        </div>
+      </div>
+
+      <!-- Safety Score -->
+      <div class="safety-score-ring mb-16">
+        <div class="ring-container">
+          <svg class="ring-svg" viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="34"/>
+            <circle class="ring-fill" id="scoreRing" cx="40" cy="40" r="34"
+              stroke="#6c63ff"
+              stroke-dasharray="213.6"
+              stroke-dashoffset="213.6"/>
+          </svg>
+          <div class="ring-text" id="scoreNum">0</div>
+        </div>
+        <div class="score-info">
+          <h3>Cyber Safety Score</h3>
+          <p id="scoreLabel">App use karein aur score badhayein</p>
+          <div style="margin-top:8px">
+            <div style="font-size:11px;color:var(--text-muted)">Fraud scans + OTP tips + Focus sessions</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Usage Bar -->
+      <div class="card mb-16">
+        <div class="section-title">📊 Aaj Ka App Usage</div>
+        <div class="usage-bar-wrap">
+          <div class="usage-bar-header">
+            <span id="usageLabel">Aaj: 0 min</span>
+            <span id="usageLimit" style="color:var(--text-muted)">Limit: 2h</span>
+          </div>
+          <div class="usage-bar-track">
+            <div class="usage-bar-fill" id="usageBarFill" style="width:0%"></div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:6px">
+          ⚠️ Sirf is app mein bitaya time track hota hai
+        </div>
+      </div>
+
+      <!-- Today's Prompt -->
+      <div class="prompt-preview mb-16">
+        <div class="prompt-preview-label">⚡ Aaj Ka AI Prompt</div>
+        <div class="prompt-preview-text" id="dashPrompt">Profession select karein aur prompts dekhen...</div>
+        <button class="btn btn-secondary btn-sm mt-8" onclick="showScreen('prompts')">Sabhi Prompts Dekhein →</button>
+      </div>
+
+      <!-- Recent Achievements -->
+      <div class="card mb-16">
+        <div class="section-title mb-8">🏆 Recent Badges</div>
+        <div id="dashBadges" style="display:flex;gap:8px;flex-wrap:wrap">
+          <div style="color:var(--text-muted);font-size:13px">Koi badge nahi mila abhi tak. Shuru karein!</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="section-title">⚡ Quick Actions</div>
+      <div class="card-grid">
+        <button class="btn btn-secondary" style="flex-direction:column;gap:6px;height:70px" onclick="showScreen('fraud-scanner')">
+          <span style="font-size:22px">🔍</span>
+          <span style="font-size:12px">Scan Link</span>
+        </button>
+        <button class="btn btn-secondary" style="flex-direction:column;gap:6px;height:70px" onclick="showScreen('focus')">
+          <span style="font-size:22px">⏱️</span>
+          <span style="font-size:12px">Focus Mode</span>
+        </button>
+        <button class="btn btn-secondary" style="flex-direction:column;gap:6px;height:70px" onclick="showScreen('otp-safety')">
+          <span style="font-size:22px">🚨</span>
+          <span style="font-size:12px">OTP Help</span>
+        </button>
+        <button class="btn btn-secondary" style="flex-direction:column;gap:6px;height:70px" onclick="showScreen('goals')">
+          <span style="font-size:22px">🎯</span>
+          <span style="font-size:12px">Goals</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ======= AI PROMPTS ======= -->
+    <div class="screen" id="screen-prompts">
+      <div class="page-header">
+        <h1>🤖 AI Prompts</h1>
+        <p>Copy karein aur kisi bhi AI (ChatGPT/Gemini) mein paste karein</p>
+      </div>
+      <div class="privacy-notice">🔒 Koi bhi data AI ko automatically nahi bheja jaata</div>
+      <div id="promptsContainer"></div>
+    </div>
+
+    <!-- ======= FRAUD SCANNER ======= -->
+    <div class="screen" id="screen-fraud-scanner">
+      <div class="page-header">
+        <h1>🔍 Fraud Link Scanner</h1>
+        <p>Koi bhi suspicious URL paste karein</p>
+      </div>
+      <div class="privacy-notice">🔒 URLs sirf aapke device par check hoti hain</div>
+      <div class="card mb-16">
+        <div class="scanner-input-wrap">
+          <input type="url" class="scanner-input" id="fraudUrlInput"
+            placeholder="https://example.com ya koi bhi link paste karein..."
+            inputmode="url">
+        </div>
+        <button class="btn btn-primary btn-full" onclick="scanFraudLink()">
+          🔍 Scan Karein
+        </button>
+        <div id="fraudScanResult"></div>
+      </div>
+
+      <!-- Scan History -->
+      <div class="section-title">📋 Scan History</div>
+      <div id="fraudHistoryContainer">
+        <div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px">
+          Koi scan history nahi hai
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= OTP SAFETY ======= -->
+    <div class="screen" id="screen-otp-safety">
+      <div class="page-header">
+        <h1>🔒 OTP Fraud Safety</h1>
+        <p>Cyber fraud se kaise bachein</p>
+      </div>
+
+      <!-- Emergency Banner -->
+      <div class="emergency-banner">
+        <h3>⚠️ Kya Aapne OTP Share Kar Diya?</h3>
+        <p>Agar galti se kisi ko OTP, UPI PIN ya password bata diya hai, turant ye steps karein:</p>
+        <button class="btn btn-danger" onclick="toggleEmergencySteps()">
+          🚨 Maine OTP Share Kar Diya - Help Chahiye!
+        </button>
+        <div class="emergency-steps" id="emergencySteps">
+          <div class="emergency-step">
+            <div class="emergency-step-num">1</div>
+            <div class="emergency-step-text">Turant apna bank/app account ka <strong>password change karein</strong></div>
+          </div>
+          <div class="emergency-step">
+            <div class="emergency-step-num">2</div>
+            <div class="emergency-step-text">UPI ID aur debit/credit card ko <strong>temporarily block karein</strong></div>
+          </div>
+          <div class="emergency-step">
+            <div class="emergency-step-num">3</div>
+            <div class="emergency-step-text">Bank ki official website se <strong>customer care number</strong> nikal kar call karein</div>
+          </div>
+          <div class="emergency-step">
+            <div class="emergency-step-num">4</div>
+            <div class="emergency-step-text">Apni <strong>recent transaction history</strong> check karein</div>
+          </div>
+          <div class="emergency-step">
+            <div class="emergency-step-num">5</div>
+            <div class="emergency-step-text"><strong>cybercrime.gov.in</strong> par complaint karein ya <strong>1930</strong> dial karein</div>
+          </div>
+          <div class="emergency-step">
+            <div class="emergency-step-num">6</div>
+            <div class="emergency-step-text">Call/message ke <strong>screenshot save</strong> karein evidence ke liye</div>
+          </div>
+          <div class="emergency-step">
+            <div class="emergency-step-num">7</div>
+            <div class="emergency-step-text">Unknown caller se <strong>aur baat na karein</strong></div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="section-title">📋 Complaint Message (Copy Karen)</div>
+            <div class="complaint-box" id="complaintMsg"></div>
+            <button class="btn btn-secondary btn-sm mt-8" onclick="copyComplaintMsg()">📋 Copy Karein</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Safety Tips -->
+      <div class="section-title">🛡️ OTP Fraud Safety Rules</div>
+      <div id="otpTipsContainer"></div>
+
+      <!-- Common Scams -->
+      <div class="section-title mt-16">⚠️ Common OTP Scam Examples</div>
+      <div id="scamExamplesContainer"></div>
+
+      <!-- Cybercrime Info -->
+      <div class="card mt-16" style="border-color:rgba(108,99,255,0.3)">
+        <div class="section-title">🏛️ Cyber Complaint Karein</div>
+        <div style="font-size:13px;color:var(--text-secondary);line-height:1.6">
+          <div style="margin-bottom:8px">📞 <strong>Cyber Crime Helpline:</strong> 1930</div>
+          <div style="margin-bottom:8px">🌐 <strong>Website:</strong> cybercrime.gov.in</div>
+          <div style="margin-bottom:8px">📱 <strong>App:</strong> Sanchar Saathi</div>
+          <div>🏛️ <strong>Nearest Police Station</strong> mein bhi complaint kar sakte hain</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= APP SCANNER ======= -->
+    <div class="screen" id="screen-app-scan">
+      <div class="page-header">
+        <h1>📱 App Risk Scanner</h1>
+        <p>Suspicious app ki manually jaanch karein</p>
+      </div>
+      <div class="privacy-notice">⚠️ Yeh web app installed apps nahi scan kar sakta. Manual check karein.</div>
+
+      <div class="card mb-16">
+        <div class="form-group">
+          <label class="form-label">App ka Naam</label>
+          <input type="text" class="form-input" id="appName" placeholder="Jaise: Fast Loan, Free Recharge...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Package Name (optional)</label>
+          <input type="text" class="form-input" id="appPackage" placeholder="Jaise: com.example.app">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Download Source</label>
+          <select class="form-select" id="appSource">
+            <option value="">Select karein...</option>
+            <option value="playstore">Google Play Store</option>
+            <option value="appstore">Apple App Store</option>
+            <option value="apk">APK File (Unknown Source)</option>
+            <option value="whatsapp">WhatsApp Link</option>
+            <option value="website">Website Download</option>
+            <option value="other">Other/Unknown</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">App Category</label>
+          <select class="form-select" id="appCategory">
+            <option value="">Select karein...</option>
+            <option value="bank">Banking/Finance</option>
+            <option value="loan">Loan/Credit</option>
+            <option value="upi">UPI/Payment</option>
+            <option value="social">Social Media</option>
+            <option value="game">Gaming</option>
+            <option value="utility">Utility</option>
+            <option value="shopping">Shopping</option>
+            <option value="unknown">Unknown/Other</option>
+          </select>
+        </div>
+
+        <div class="section-title mt-12">⚠️ Requested Permissions</div>
+        <div class="permission-grid" id="permissionGrid"></div>
+
+        <!-- APK Upload -->
+        <div class="divider"></div>
+        <div class="section-title">📦 APK File Check (Optional)</div>
+        <div class="apk-upload-zone" onclick="document.getElementById('apkFile').click()">
+          <div style="font-size:32px;margin-bottom:8px">📤</div>
+          <div style="font-size:14px;color:var(--text-secondary)">APK file upload karein</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Basic info aur hash check hogi</div>
+          <input type="file" id="apkFile" accept=".apk" onchange="processApk(event)">
+        </div>
+        <div id="apkInfo" style="display:none">
+          <div class="flex-between mb-8">
+            <div style="font-size:13px" id="apkFileName"></div>
+            <div style="font-size:13px;color:var(--text-muted)" id="apkFileSize"></div>
+          </div>
+          <div class="apk-hash" id="apkHash">Calculating hash...</div>
+        </div>
+
+        <button class="btn btn-primary btn-full mt-12" onclick="scanApp()">🔍 App Scan Karein</button>
+      </div>
+
+      <div id="appScanResult"></div>
+
+      <!-- History -->
+      <div class="section-title mt-16">📋 Scan History</div>
+      <div id="appScanHistory"></div>
+    </div>
+
+    <!-- ======= GOALS ======= -->
+    <div class="screen" id="screen-goals">
+      <div class="page-header">
+        <div class="flex-between">
+          <div>
+            <h1>🎯 Goals & Reminders</h1>
+            <p>Apne goals track karein</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openGoalModal()">+ Add</button>
+        </div>
+      </div>
+      <div id="goalsContainer"></div>
+    </div>
+
+    <!-- ======= FOCUS MODE ======= -->
+    <div class="screen" id="screen-focus">
+      <div class="page-header">
+        <h1>⏱️ Focus Mode</h1>
+        <p>Distraction-free kaam ka time</p>
+      </div>
+
+      <div class="focus-timer-display">
+        <div class="timer-ring-container">
+          <svg class="timer-svg" viewBox="0 0 200 200">
+            <defs>
+              <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#6c63ff"/>
+                <stop offset="100%" style="stop-color:#00d4aa"/>
+              </linearGradient>
+            </defs>
+            <circle class="timer-bg" cx="100" cy="100" r="88"/>
+            <circle class="timer-progress" id="timerProgress" cx="100" cy="100" r="88"
+              stroke-dasharray="552.9" stroke-dashoffset="0"/>
+          </svg>
+          <div class="timer-label">
+            <div class="timer-time" id="timerDisplay">25:00</div>
+            <div class="timer-status" id="timerStatus">Ready</div>
+          </div>
+        </div>
+
+        <div class="timer-presets">
+          <div class="timer-preset active" onclick="setTimer(25)" data-min="25">🍅 25 min</div>
+          <div class="timer-preset" onclick="setTimer(50)" data-min="50">⚡ 50 min</div>
+          <div class="timer-preset" onclick="setTimer(90)" data-min="90">🔥 90 min</div>
+          <div class="timer-preset" onclick="openCustomTimer()" data-min="0">⚙️ Custom</div>
+        </div>
+
+        <div class="focus-controls">
+          <button class="btn btn-primary" id="focusStartBtn" onclick="toggleFocus()">▶️ Start Focus</button>
+          <button class="btn btn-secondary" onclick="resetTimer()">🔄 Reset</button>
+        </div>
+      </div>
+
+      <!-- Current Goal Display -->
+      <div class="card mb-12" id="focusGoalCard">
+        <div class="section-title">🎯 Current Goal</div>
+        <div id="focusGoalText" style="font-size:14px;color:var(--text-secondary)">
+          Koi goal set nahi hai. Goals section mein jao.
+        </div>
+      </div>
+
+      <div class="motivational-quote" id="motivationalQuote"></div>
+    </div>
+
+    <!-- ======= ACHIEVEMENTS ======= -->
+    <div class="screen" id="screen-achievements">
+      <div class="page-header">
+        <h1>🏆 Achievements</h1>
+        <p>Apne badges dekhen aur earn karein</p>
+      </div>
+      <div id="achievementsStats" class="card mb-16" style="text-align:center">
+        <div style="font-size:32px;font-weight:700" id="achTotal">0/9</div>
+        <div style="font-size:13px;color:var(--text-muted)">Badges Earned</div>
+      </div>
+      <div class="achievement-grid" id="achievementGrid"></div>
+    </div>
+
+    <!-- ======= SETTINGS ======= -->
+    <div class="screen" id="screen-settings">
+      <div class="page-header">
+        <h1>⚙️ Settings</h1>
+        <p>App customize karein</p>
+      </div>
+
+      <div class="privacy-notice">🔒 Aapka data sirf aapke device par rahta hai. Kuch bhi server par nahi jaata.</div>
+
+      <!-- Profile -->
+      <div class="settings-section mb-16">
+        <div class="settings-section-title">👤 Profile</div>
+        <div class="settings-row" onclick="openEditProfile()">
+          <div class="settings-row-info">
+            <h4>Profile Edit Karein</h4>
+            <p id="profileSummary">Loading...</p>
+          </div>
+          <span>→</span>
+        </div>
+      </div>
+
+      <!-- Appearance -->
+      <div class="settings-section mb-16">
+        <div class="settings-section-title">🎨 Appearance</div>
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <h4>Dark Mode</h4>
+            <p>Dark theme use karein</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="darkModeToggle" checked onchange="toggleTheme()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="settings-section mb-16">
+        <div class="settings-section-title">🔔 Notifications</div>
+        <div class="settings-row" onclick="requestNotificationPermission()">
+          <div class="settings-row-info">
+            <h4>Notification Permission</h4>
+            <p id="notifStatus">Status check karein</p>
+          </div>
+          <span>→</span>
+        </div>
+      </div>
+
+      <!-- Data -->
+      <div class="settings-section mb-16">
+        <div class="settings-section-title">💾 Data Management</div>
+        <div class="settings-row" onclick="exportData()">
+          <div class="settings-row-info">
+            <h4>Data Export Karein</h4>
+            <p>JSON backup download karein</p>
+          </div>
+          <span>📤</span>
+        </div>
+        <div class="settings-row" onclick="document.getElementById('importFile').click()">
+          <div class="settings-row-info">
+            <h4>Data Import Karein</h4>
+            <p>JSON backup se restore karein</p>
+          </div>
+          <span>📥</span>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+        <div class="settings-row" onclick="clearScanHistory()">
+          <div class="settings-row-info">
+            <h4>Scan History Clear</h4>
+            <p>Fraud aur app scan history delete</p>
+          </div>
+          <span style="color:var(--yellow)">🗑️</span>
+        </div>
+        <div class="settings-row" onclick="confirmReset()">
+          <div class="settings-row-info">
+            <h4 style="color:var(--red)">App Reset Karein</h4>
+            <p>Sabhi data delete ho jayega</p>
+          </div>
+          <span style="color:var(--red)">⚠️</span>
+        </div>
+      </div>
+
+      <!-- About -->
+      <div class="settings-section mb-16">
+        <div class="settings-section-title">ℹ️ About</div>
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <h4>Version</h4>
+            <p>FocusShield Cyber AI v1.0</p>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <h4>Privacy Policy</h4>
+            <p>Koi data collect nahi hota. Sab kuch device par.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main-content -->
+
+  <!-- Bottom Navigation -->
+  <nav id="bottom-nav">
+    <div class="nav-item active" onclick="showScreen('dashboard')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item" onclick="showScreen('fraud-scanner')">
+      <span class="nav-icon">🔍</span>
+      <span class="nav-label">Scan</span>
+    </div>
+    <div class="nav-item" onclick="showScreen('focus')">
+      <span class="nav-icon">⏱️</span>
+      <span class="nav-label">Focus</span>
+    </div>
+    <div class="nav-item" onclick="showScreen('prompts')">
+      <span class="nav-icon">🤖</span>
+      <span class="nav-label">AI</span>
+    </div>
+    <div class="nav-item" onclick="showScreen('settings')">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">Settings</span>
+    </div>
+  </nav>
+
+</div><!-- end main-app -->
+
+<!-- ======= GOAL MODAL ======= -->
+<div class="modal-overlay" id="goalModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">🎯 New Goal</div>
+      <button class="btn btn-secondary btn-icon" onclick="closeGoalModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Goal Title</label>
+      <input type="text" class="form-input" id="goalTitle" placeholder="Aapka goal...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      <select class="form-select" id="goalCategory">
+        <option value="focus">Focus/Productivity</option>
+        <option value="cyber">Cyber Safety</option>
+        <option value="health">Health/Fitness</option>
+        <option value="study">Study/Learning</option>
+        <option value="finance">Finance</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Daily Target Time (minutes)</label>
+      <input type="number" class="form-input" id="goalTime" placeholder="30" min="1" max="480">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Target Date</label>
+      <input type="date" class="form-input" id="goalDate">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Reminder Time (optional)</label>
+      <input type="time" class="form-input" id="goalReminder">
+    </div>
+    <div class="flex gap-8 mt-16">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeGoalModal()">Cancel</button>
+      <button class="btn btn-primary" style="flex:2" onclick="saveGoal()">💾 Save Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======= EDIT PROFILE MODAL ======= -->
+<div class="modal-overlay" id="editProfileModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">✏️ Profile Edit</div>
+      <button class="btn btn-secondary btn-icon" onclick="closeEditProfile()">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Naam</label>
+      <input type="text" class="form-input" id="edit-name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Goal</label>
+      <input type="text" class="form-input" id="edit-goal">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Daily Limit (hours)</label>
+      <input type="number" class="form-input" id="edit-limit" min="1" max="12">
+    </div>
+    <button class="btn btn-primary btn-full mt-12" onclick="saveEditProfile()">💾 Save</button>
+  </div>
+</div>
+
+<!-- ======= CUSTOM TIMER MODAL ======= -->
+<div class="modal-overlay" id="customTimerModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ Custom Timer</div>
+      <button class="btn btn-secondary btn-icon" onclick="document.getElementById('customTimerModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Minutes</label>
+      <input type="number" class="form-input" id="customMinutes" placeholder="Jaise: 45" min="1" max="300">
+    </div>
+    <button class="btn btn-primary btn-full mt-12" onclick="applyCustomTimer()">Set Timer</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
